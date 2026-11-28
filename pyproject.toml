@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sloop"
+version = "1.0.0"
+description = "Smart wake for WHOOP straps via NOOP: wakes you in light sleep with a sunrise and a buzz, then makes sure you stay up."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "aiohttp>=3.9",
+  "segno>=1.5",
+]
+
+[project.optional-dependencies]
+bluetooth = ["bleak>=0.22"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sloop = "sloop.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sloop*"]
+
+[tool.setuptools.package-data]
+"sloop.web" = ["static/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
