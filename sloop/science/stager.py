@@ -181,7 +181,16 @@ class OnlineStager:
         self._alpha = {s: v / z2 for s, v in self._alpha.items()}
 
         ref = self.hr_reference()
-        stirring = bool(moving) and epoch.hr is not None and ref is not None and epoch.hr >= ref + 6
+        stirring = False
+        if epoch.hr is not None and ref is not None:
+            if moving is not None:
+                stirring = moving and epoch.hr >= ref + 6
+            else:
+                # No motion sensor (for example a WHOOP 5.0 over the bond-free profile): spontaneous
+                # arousals still show as a sharp heart-rate surge (Sforza et al. 2000), so require a
+                # large lift over the trough that also jumped from the previous minute.
+                prev = self._hrs[-2] if len(self._hrs) >= 2 else None
+                stirring = epoch.hr >= ref + 12 and prev is not None and epoch.hr - prev >= 5
         est = StageEstimate(ts=epoch.ts, probs=dict(self._alpha), stirring=stirring,
                             has_signal=epoch.has_signal)
         self.history.append(est)

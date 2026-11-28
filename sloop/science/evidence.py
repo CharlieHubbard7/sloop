@@ -90,6 +90,9 @@ WATSON = Ref("Watson NF, et al. Recommended amount of sleep for a healthy adult:
              "AASM and SRS. J Clin Sleep Med. 2015;11(6):591-592.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/")
 KITAMURA = Ref("Kitamura S, et al. Estimating individual optimal sleep duration and potential sleep debt. "
                "Sci Rep. 2016;6:35812.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5075948/")
+SFORZA = Ref("Sforza E, Jouny C, Ibanez V. Cardiac activation during arousal in humans: further evidence for "
+             "hierarchy in the arousal response. Clin Neurophysiol. 2000;111(9):1611-1619.",
+             "https://pubmed.ncbi.nlm.nih.gov/?term=Cardiac+activation+during+arousal+in+humans+hierarchy+Sforza")
 OHAYON = Ref("Ohayon MM, et al. Meta-analysis of quantitative sleep parameters from childhood to old age in healthy "
              "individuals. Sleep. 2004;27(7):1255-1273.", "https://doi.org/10.1093/sleep/27.7.1255")
 
@@ -101,6 +104,14 @@ EVIDENCE: tuple[Evidence, ...] = (
         "This is the core of Sloop. Inside your window it waits out deep sleep, wakes you when you stir or hold "
         "light sleep, and accepts REM only late in the window.",
         (TASSI, HILDITCH_19)),
+    Evidence(
+        "arousal", "Catch the moment you stir", MODERATE,
+        "Brief spontaneous arousals from sleep come with a graded heart-rate surge, even when they are too short "
+        "to remember. Movement usually comes with them.",
+        "Sloop treats movement plus a heart-rate lift as \"stirring\", the gentlest moment to wake you. Without a "
+        "motion sensor (a WHOOP 5.0 on the bond-free stream), it uses a sharp heart-rate surge alone, with a "
+        "stricter threshold.",
+        (SFORZA,)),
     Evidence(
         "sleep-loss", "Short nights make mornings harder", MODERATE,
         "Sleep inertia is worse after prior sleep loss.",

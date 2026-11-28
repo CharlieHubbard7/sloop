@@ -23,6 +23,16 @@ Waking abruptly out of slow-wave (deep) sleep produces the most grogginess. Waki
 - [Tassi P, Muzet A. Sleep inertia. Sleep Med Rev. 2000;4(4):341-353.](https://pubmed.ncbi.nlm.nih.gov/12531174/)
 - [Hilditch CJ, McHill AW. Sleep inertia: current insights. Nat Sci Sleep. 2019;11:155-165.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6710480/)
 
+## Catch the moment you stir
+
+**Evidence: Moderate**
+
+Brief spontaneous arousals from sleep come with a graded heart-rate surge, even when they are too short to remember. Movement usually comes with them.
+
+**In Sloop:** Sloop treats movement plus a heart-rate lift as "stirring", the gentlest moment to wake you. Without a motion sensor (a WHOOP 5.0 on the bond-free stream), it uses a sharp heart-rate surge alone, with a stricter threshold.
+
+- [Sforza E, Jouny C, Ibanez V. Cardiac activation during arousal in humans: further evidence for hierarchy in the arousal response. Clin Neurophysiol. 2000;111(9):1611-1619.](https://pubmed.ncbi.nlm.nih.gov/?term=Cardiac+activation+during+arousal+in+humans+hierarchy+Sforza)
+
 ## Short nights make mornings harder
 
 **Evidence: Moderate**

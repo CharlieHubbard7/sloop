@@ -187,3 +187,25 @@ def test_science_doc_is_in_sync():
 
     doc = Path(__file__).resolve().parents[1] / "docs" / "SCIENCE.md"
     assert doc.read_text() == markdown(), "Regenerate with: python -m sloop.science.evidence > docs/SCIENCE.md"
+
+
+def test_heart_rate_only_never_wakes_from_deep():
+    """WHOOP 5.0 on the bond-free stream: heart rate and R-R, no motion."""
+    stages = Counter()
+    for seed in range(1, 7):
+        n = SimulatedNight(bed_ts=BED, seed=seed)
+        b, st = EpochBuilder(), OnlineStager()
+        deadline = BED + 8 * 3600
+        pol = WakePolicy(deadline - 1800, deadline)
+        fired = None
+        for t in range(BED, deadline + 60, 300):
+            hr, rr, _ = n.samples(t, t + 300)
+            b.add(hr, rr, [])
+            for e in b.epochs():
+                e_est = st.update(e)
+                if fired is None and e.ts + 60 >= pol.window_start_ts:
+                    d = pol.evaluate(e.ts + 60, e_est, 30)
+                    if d.fire:
+                        fired = e.ts + 60
+        stages[n.stage_at(fired)] += 1
+    assert stages[DEEP] == 0, stages
