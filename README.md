@@ -90,7 +90,9 @@ Amazon offers no official way for an app to dim Alexa lights directly. If your b
 
 **Personalised planning.** From up to four weeks of NOOP history, Sloop learns your sleep need (the 75th percentile of recent nights, kept between 7 and 9.5 hours), your cycle length (measured from REM-to-REM spacing in your hypnograms) and your sleep debt. It then recommends a bedtime that fits a whole number of cycles before your wake window.
 
-**Lights.** In the evening the lights wind down warm and dim, because blue-rich evening light suppresses melatonin. In the morning a dawn ramp climbs on a perceptual curve through the window, then rises to 5000 K daylight over three minutes. During the guard they hold bright daylight, which keeps alertness up and anchors your body clock.
+**Lights.** In the evening the lights wind down warm and dim, because blue-rich evening light suppresses melatonin. In the morning a dawn ramp climbs on a perceptual curve through the window, then rises to 5000 K daylight over three minutes. During the guard they hold bright daylight, which raises self-rated alertness.
+
+Every behaviour, the research behind it, and how strong that evidence is (strong, moderate, limited, mixed, or a design choice) is in **[docs/SCIENCE.md](docs/SCIENCE.md)**, with linked references.
 
 On simulated nights the stager labels about 85% of deep minutes, 94% of REM minutes and 80% of light minutes correctly. Across the test nights it has not once woken the sleeper from deep sleep. Those are checks of the machinery, not clinical validation; see the limits below.
 
@@ -98,7 +100,7 @@ On simulated nights the stager labels about 85% of deep minutes, 94% of REM minu
 
 - **The deadline always fires**, even with no data at all, and the tests prove it.
 - **Independent backstops**: the strap's firmware alarm (on direct WHOOP 4.0), NOOP's own alarm (your setting), and the ntfy phone alarm.
-- **No snooze.** Snoozing fragments the lightest sleep of the night.
+- **No snooze, by design.** The research on snoozing is mixed. Sloop leaves it out because your goal is to not fall back asleep. See [the science](docs/SCIENCE.md).
 - **Isolation**: a dead bulb, an expired token or a slow cloud API never blocks the strap buzz or the clock.
 - **Restart-safe**: Sloop persists the night, so a restart at 4 AM resumes the same alarm.
 

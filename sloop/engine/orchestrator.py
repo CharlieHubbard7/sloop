@@ -9,8 +9,10 @@ Design rules, in priority order:
 1. **The deadline always fires.** Smart logic only ever moves the wake earlier. When the strap
    supports it, its firmware alarm is armed at the deadline as an independent backstop, and the
    phone escalation is independent of the strap.
-2. **No snooze.** Snoozing fragments the lightest sleep of the night and worsens grogginess. The
-   alarm ends only when you pass the wake check.
+2. **No snooze, by your choice.** The evidence on snoozing is mixed (Ogawa 2022 vs Sundelin 2023, see
+   ``science/evidence.py``); Sloop omits it because the goal is never drifting back to sleep. The gentle
+   start and staged buzz already surface you from light rather than deep sleep. The alarm ends only when
+   you pass the wake check.
 3. **Make sure you stay up.** After the check, a guard period keeps the lights bright and checks in
    a few times. Missing a check-in, or the strap seeing you drift back to sleep, restarts the wake.
 4. **Never get stuck.** Every external action (lights, strap, phone) is isolated, so one failing

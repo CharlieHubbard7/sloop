@@ -163,3 +163,27 @@ def test_bedtime_plan_counts_whole_cycles():
 
 def test_predicted_cycle_ends():
     assert predicted_cycle_ends(0, 90, 4 * 3600) == [85 * 60, 175 * 60]
+
+
+def test_evidence_registry_is_complete_and_linked():
+    from sloop.science.evidence import EVIDENCE, GRADES_ORDER, markdown
+
+    ids = [e.id for e in EVIDENCE]
+    assert len(ids) == len(set(ids))
+    for e in EVIDENCE:
+        assert e.grade in GRADES_ORDER
+        assert e.finding and e.in_sloop
+        assert all(r.url.startswith("https://") for r in e.refs)
+        if e.grade != "Design choice":
+            assert e.refs, e.id
+    md = markdown()
+    assert all(e.title in md for e in EVIDENCE)
+
+
+def test_science_doc_is_in_sync():
+    from pathlib import Path
+
+    from sloop.science.evidence import markdown
+
+    doc = Path(__file__).resolve().parents[1] / "docs" / "SCIENCE.md"
+    assert doc.read_text() == markdown(), "Regenerate with: python -m sloop.science.evidence > docs/SCIENCE.md"

@@ -110,8 +110,9 @@ def build_profile(nights: list[Night], now_ts: int, resting_hr: Optional[float] 
 
     if len(durations) >= 7:
         s = sorted(durations)
-        # The 75th percentile approximates the sleep you get when nothing cuts it short, which is a
-        # better proxy for need than the average of alarm-truncated nights.
+        # Habitual sleep underestimates need by about an hour on average (Kitamura 2016), so the
+        # 75th percentile of recent nights stands in for "sleep when nothing cuts it short". The
+        # 7-hour floor is the AASM/SRS adult minimum (Watson 2015). This estimator is a heuristic.
         need = s[int(0.75 * (len(s) - 1))]
         need = min(max(need, MIN_NEED_MIN), MAX_NEED_MIN)
     else:
