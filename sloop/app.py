@@ -11,16 +11,15 @@ from typing import Optional
 
 import aiohttp
 
-from .actuators.haptics import Buzzer, NoopShortcutBuzzer, SimulatedBuzzer, Whoop4Buzzer
+from .actuators.haptics import Buzzer, NoopShortcutBuzzer, SimulatedBuzzer, WhoopBuzzer
 from .actuators.lights import LightController, SimulatedLight, build_driver
 from .actuators.notify import Notifier
-from .actuators.whoop4 import Whoop4Link
 from .config import Config, home_dir
 from .db import Database
 from .engine.clock import Clock, SimClock
 from .engine.orchestrator import Engine
 from .sources.base import SignalSource
-from .sources.bluetooth import HeartRateBroadcastSource, Whoop4Source
+from .sources.bluetooth import HeartRateBroadcastSource, WhoopDirectSource, make_link
 from .sources.demo import DemoSource
 from .sources.noop_db import NoopDatabaseSource
 from .sources.noop_push import NoopPushSource, PushReceiver
@@ -76,8 +75,9 @@ class App:
             return NoopDatabaseSource(spec.get("path"))
         if kind == "noop_push":
             return NoopPushSource(self.db)
-        if kind == "whoop4":
-            return Whoop4Source(self.db, spec.get("address"))
+        if kind in ("whoop_direct", "whoop4"):
+            model = "whoop4" if kind == "whoop4" else spec.get("model", "whoop5")
+            return WhoopDirectSource(self.db, model, spec.get("address"))
         if kind == "hr_broadcast":
             return HeartRateBroadcastSource(self.db, spec.get("address"))
         return DemoSource(self.clock.now)
@@ -87,11 +87,12 @@ class App:
         kind = "simulated" if self.demo else spec.get("kind", "simulated")
         if kind == "noop_shortcut":
             return NoopShortcutBuzzer(spec.get("shortcut") or "Sloop Buzz")
-        if kind == "whoop4_direct":
-            if isinstance(source, Whoop4Source):
-                return Whoop4Buzzer(source.link)
-            link = Whoop4Link(self.config["source"].get("address"))
-            buzzer = Whoop4Buzzer(link)
+        if kind in ("whoop_direct", "whoop4_direct"):
+            if isinstance(source, WhoopDirectSource):
+                return WhoopBuzzer(source.link)
+            src = self.config["source"]
+            model = spec.get("model") or src.get("model") or ("whoop4" if kind == "whoop4_direct" else "whoop5")
+            buzzer = WhoopBuzzer(make_link(model, src.get("address"), None))
             buzzer._own_link = True  # type: ignore[attr-defined]
             return buzzer
         if kind == "none":

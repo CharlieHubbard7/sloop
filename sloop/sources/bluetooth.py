@@ -2,8 +2,8 @@
 
 Two flavours:
 
-* ``whoop4``: a full WHOOP 4.0 link (heart rate, R-R, haptics, firmware alarm). Needs the strap to
-  be free of other apps.
+* ``whoop_direct``: a full link to a WHOOP 5.0/MG or 4.0 (heart rate, R-R, haptics, firmware alarm).
+  Needs the strap to be free of other apps.
 * ``hr``: the standard Bluetooth Heart Rate profile, which a WHOOP can broadcast without a bond
   (turn on heart-rate broadcast in NOOP). Works alongside NOOP holding the strap, gives heart rate
   and R-R in real time, but no motion and no haptics.
@@ -19,6 +19,7 @@ import time
 from typing import Optional
 
 from ..actuators.whoop4 import HR_MEASUREMENT, HR_SERVICE, Whoop4Link, parse_standard_hr
+from ..actuators.whoop5 import Whoop5Link
 from ..db import Database
 from ..science.signals import HR, RR
 from .base import SourceStatus
@@ -53,15 +54,23 @@ class _Recorder:
             self._pending_hr, self._pending_rr = [], []
 
 
-class Whoop4Source(NoopPushSource):
-    name = "whoop4"
-    label = "WHOOP 4.0 over Bluetooth"
+MODELS = {"whoop5": "WHOOP 5.0 / MG", "whoop4": "WHOOP 4.0"}
+
+
+def make_link(model: str, address: Optional[str], on_sample):
+    return Whoop4Link(address, on_sample=on_sample) if model == "whoop4" else Whoop5Link(address, on_sample=on_sample)
+
+
+class WhoopDirectSource(NoopPushSource):
+    name = "whoop_direct"
     late_data_s = 30
 
-    def __init__(self, db: Database, address: Optional[str] = None):
+    def __init__(self, db: Database, model: str = "whoop5", address: Optional[str] = None):
         super().__init__(db)
+        self.model = model if model in MODELS else "whoop5"
+        self.label = f"{MODELS[self.model]} over Bluetooth"
         self.recorder = _Recorder(db)
-        self.link = Whoop4Link(address, on_sample=self.recorder.record)
+        self.link = make_link(self.model, address, self.recorder.record)
 
     async def start(self) -> None:
         if bleak_available():
@@ -79,13 +88,21 @@ class Whoop4Source(NoopPushSource):
         return []
 
     def status(self, now_ts: int) -> SourceStatus:
+        name = MODELS[self.model]
         if not bleak_available():
             return SourceStatus(False, "Bluetooth support missing", "Install it with: pip install 'sloop[bluetooth]'")
         if not self.link.connected:
-            return SourceStatus(False, "Looking for your WHOOP 4.0",
-                                self.link.last_error or "Keep it close. Close NOOP and the WHOOP app so the strap is free.")
-        return SourceStatus(True, "Connected to your WHOOP 4.0", "Live heart rate and R-R intervals.",
+            hint = ("Close NOOP and the WHOOP app, then tap the strap until its lights flash blue."
+                    if self.model == "whoop5" else "Close NOOP and the WHOOP app so the strap is free.")
+            return SourceStatus(False, f"Looking for your {name}", self.link.last_error or hint)
+        if self.model == "whoop5" and not getattr(self.link, "bonded", True):
+            return SourceStatus(True, f"Live heart rate from your {name}", self.link.last_error or "",
+                                self.link.last_sample_ts, False, True)
+        return SourceStatus(True, f"Connected to your {name}", "Live heart rate and R-R intervals.",
                             self.link.last_sample_ts, False, True)
+
+
+Whoop4Source = WhoopDirectSource  # backwards-compatible name
 
 
 class HeartRateBroadcastSource(NoopPushSource):

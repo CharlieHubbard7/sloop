@@ -329,15 +329,21 @@ def build_web(app: App) -> web.Application:
     async def set_source(request):
         body = await _json(request)
         kind = body.get("kind")
-        if kind not in ("noop_db", "noop_push", "whoop4", "hr_broadcast", "demo"):
+        if kind == "whoop4":
+            kind, body["model"] = "whoop_direct", "whoop4"
+        if kind not in ("noop_db", "noop_push", "whoop_direct", "hr_broadcast", "demo"):
             return _err("Unknown source.")
         spec = {"kind": kind}
+        if kind == "whoop_direct":
+            spec["model"] = body.get("model") if body.get("model") in ("whoop4", "whoop5") else "whoop5"
         for k in ("path", "address"):
             if body.get(k):
                 spec[k] = str(body[k])
         app.config.set("source", spec)
         haptics = body.get("haptics")
-        if haptics in ("noop_shortcut", "whoop4_direct", "none", "simulated"):
+        if haptics == "whoop4_direct":
+            haptics = "whoop_direct"
+        if haptics in ("noop_shortcut", "whoop_direct", "none", "simulated"):
             h = dict(app.config["haptics"])
             h["kind"] = haptics
             if body.get("shortcut"):

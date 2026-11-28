@@ -3,7 +3,7 @@
 * ``noop_shortcut`` (macOS): NOOP keeps the strap bonded and publishes a **Buzz Strap** action to
   Apple Shortcuts. Sloop runs a one-step shortcut that calls it, so NOOP and Sloop share the strap
   with no Bluetooth tug-of-war.
-* ``whoop4_direct``: Sloop owns the Bluetooth link to a WHOOP 4.0 and drives the motor itself,
+* ``whoop_direct``: Sloop owns the Bluetooth link to a WHOOP 5.0/MG or 4.0 and drives the motor itself,
   and also arms the strap's firmware alarm at your deadline as a backstop.
 * ``simulated``: records buzzes for the demo and tests.
 """
@@ -95,12 +95,14 @@ class NoopShortcutBuzzer(Buzzer):
         return {"ok": True, "title": self.label, "detail": f'Runs the "{self.shortcut_name}" shortcut.'}
 
 
-class Whoop4Buzzer(Buzzer):
-    name = "whoop4_direct"
-    label = "WHOOP 4.0 over Bluetooth"
+class WhoopBuzzer(Buzzer):
+    """Buzzes a WHOOP 4.0 or 5.0/MG through a direct Bluetooth link, and arms its firmware alarm."""
+
+    name = "whoop_direct"
 
     def __init__(self, link):
         self.link = link
+        self.label = "WHOOP 5.0 / MG" if getattr(link, "model", "") == "whoop5" else "WHOOP 4.0"
         self.backstop_ts: Optional[int] = None
 
     async def buzz(self, strength: int = 1) -> BuzzResult:
@@ -129,11 +131,17 @@ class Whoop4Buzzer(Buzzer):
             log.warning("Could not disarm strap alarm: %s", exc)
 
     def status(self) -> dict:
-        if self.link.connected:
+        if self.link.connected and getattr(self.link, "bonded", True):
             bat = f" Battery {self.link.battery_pct:.0f}%." if self.link.battery_pct else ""
-            return {"ok": True, "title": self.label, "detail": "Connected." + bat}
+            return {"ok": True, "title": self.label, "detail": "Connected and paired." + bat}
+        if self.link.connected:
+            return {"ok": False, "title": self.label,
+                    "detail": self.link.last_error or "Connected, finishing pairing. Tap the strap until it flashes blue."}
         return {"ok": False, "title": self.label,
                 "detail": self.link.last_error or "Connecting. Keep the strap close and free from other apps."}
+
+
+Whoop4Buzzer = WhoopBuzzer  # backwards-compatible name
 
 
 @dataclass
