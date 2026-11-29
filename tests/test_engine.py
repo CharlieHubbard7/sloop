@@ -156,3 +156,24 @@ def test_snapshot_is_serializable(tmp_path):
         json.dumps(snap)
         assert snap["night"]["hypnogram"] and snap["plan"]["cycles"] >= 4
     asyncio.run(go())
+
+
+def test_one_off_alarm_does_not_double_wake_with_regular_schedule(tmp_path):
+    """A 6:45 one-off on a day whose regular alarm is 7:00 must wake you once, not twice."""
+    async def go():
+        eng, clock, buzzer = make_engine(tmp_path, BED, deadline="07:00", guard=0)
+        eng.config.set("tonight", {"for_date": "2026-12-01", "time": "06:45"})
+        await eng.go_to_bed()
+        assert eng.night.deadline_ts == datetime(2026, 12, 1, 6, 45).timestamp()
+        assert await advance(eng, clock, 10 * 3600, until=lambda: eng.phase == Phase.RISING)
+        ch = eng.new_challenge()
+        await eng.dismiss(ch["token"], [t["id"] for t in sorted(ch["tiles"], key=lambda t: t["label"])])
+        await advance(eng, clock, 60)
+        assert eng.phase == Phase.MORNING
+        await eng.finish_now()
+        wakes = sum(1 for e in eng.events if e["kind"] == "wake")
+        await advance(eng, clock, 3 * 3600, step=30)
+        assert sum(1 for e in eng.events if e["kind"] == "wake") == wakes == 1
+        nxt = eng.upcoming_alarm()
+        assert nxt.deadline.date() == datetime(2026, 12, 2).date()
+    asyncio.run(go())

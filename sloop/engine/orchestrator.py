@@ -212,7 +212,26 @@ class Engine:
     def upcoming_alarm(self) -> Optional[Alarm]:
         if self.night and self.phase in (Phase.NIGHT, Phase.WINDOW, Phase.RISING, Phase.GUARD):
             return Alarm(self._dt(self.night.deadline_ts), self.night.window_min)
-        return next_alarm(self.config["schedule"], self.config.get("tonight"), self._dt(self.now()))
+        return self.next_alarm(self.now())
+
+    def next_alarm(self, now: int) -> Optional[Alarm]:
+        """The next scheduled deadline, skipping any morning you have already been woken on.
+
+        Without this, a one-off 6:45 wake followed by a regular 7:00 weekday alarm would wake you twice.
+        """
+        done = self.db.get_kv("engine.wokenDays", [])
+        at = self._dt(now)
+        for _ in range(4):
+            alarm = next_alarm(self.config["schedule"], self.config.get("tonight"), at)
+            if alarm is None or alarm.deadline.strftime("%Y-%m-%d") not in done:
+                return alarm
+            at = alarm.deadline
+        return None
+
+    def _mark_woken(self, ts: int) -> None:
+        day = self._dt(ts).strftime("%Y-%m-%d")
+        days = [d for d in self.db.get_kv("engine.wokenDays", []) if d != day][-6:] + [day]
+        self.db.set_kv("engine.wokenDays", days)
 
     def plan(self, alarm: Optional[Alarm] = None) -> Optional[BedtimePlan]:
         alarm = alarm or self.upcoming_alarm()
@@ -266,7 +285,7 @@ class Engine:
         if self.phase in (Phase.IDLE, Phase.WINDDOWN, Phase.MORNING):
             if self.phase == Phase.MORNING and self.night and now - (self.night.wake_ts or now) > 3 * 3600:
                 self._set_phase(Phase.IDLE)
-            alarm = next_alarm(self.config["schedule"], self.config.get("tonight"), self._dt(now))
+            alarm = self.next_alarm(now)
             if alarm is None:
                 if self.phase == Phase.WINDDOWN:
                     self._set_phase(Phase.IDLE)
@@ -436,6 +455,7 @@ class Engine:
         self._set_phase(Phase.RISING)
         self.emit("wake", REASON_TEXT.get(reason, "Time to get up."), reason=reason)
         n.morning_id = self.db.add_morning(self._dt(now).strftime("%Y-%m-%d"), self._morning_record())
+        self._mark_woken(n.deadline_ts)
         await self._rising(now)
 
     async def _rising(self, now: int) -> None:
@@ -619,7 +639,7 @@ class Engine:
             now = self.now()
             if self.phase in (Phase.RISING, Phase.GUARD):
                 return {"ok": False, "message": "It's morning! Finish waking up first."}
-            alarm = next_alarm(self.config["schedule"], self.config.get("tonight"), self._dt(now))
+            alarm = self.next_alarm(now)
             if alarm is None:
                 return {"ok": False, "message": "No alarm is set. Set a wake time first."}
             if self.phase in (Phase.NIGHT, Phase.WINDOW) and self.night:
@@ -643,6 +663,7 @@ class Engine:
             n.wake_stage = last.stage if last else None
             n.wake_probs = {k: round(v, 3) for k, v in last.probs.items()} if last else None
             n.morning_id = self.db.add_morning(self._dt(now).strftime("%Y-%m-%d"), self._morning_record())
+            self._mark_woken(n.deadline_ts)
             self.emit("wake", REASON_TEXT["manual"], reason="manual")
             await self._enter_guard()
             return {"ok": True}
