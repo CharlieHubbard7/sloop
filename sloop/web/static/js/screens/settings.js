@@ -35,6 +35,7 @@ export default {
           ${toggle("winddown", "Evening wind-down", "Lights go dim and warm before your bedtime", w.winddown)}
           ${toggle("debt_aware", "Protect short nights", "When you're behind on sleep, wake later in the window", w.debt_aware)}
         </div>
+        <div class="field"><span>If I'm in deep sleep at my wake time, wait up to</span><div id="grace"></div></div>
         <div class="field"><span>Wake check</span><div id="chk"></div></div>
         <div class="field"><span>Stay-awake guard</span><div id="grd"></div></div>
       </section>
@@ -64,6 +65,8 @@ export default {
     const w = S.setup.settings.wake;
     segmented($("#win", root), [[20, "20 min"], [30, "30 min"], [45, "45 min"]], S.setup.settings.schedule.window_min,
       async (v) => { await api("/api/schedule", { window_min: +v }); loadSetup(); refresh(); });
+    segmented($("#grace", root), [[0, "Don't wait"], [5, "5 min"], [10, "10 min"], [15, "15 min"]], w.deep_grace_min ?? 10,
+      async (v) => { await api("/api/settings", { wake: { deep_grace_min: +v } }); loadSetup(); refresh(); });
     segmented($("#chk", root), [["tiles", "Number tiles"], ["math", "Quick sum"], ["hold", "Hold"]], w.challenge,
       async (v) => { await api("/api/settings", { wake: { challenge: v } }); loadSetup(); });
     segmented($("#grd", root), [[0, "Off"], [10, "10 min"], [20, "20 min"], [30, "30 min"]], w.guard_min,

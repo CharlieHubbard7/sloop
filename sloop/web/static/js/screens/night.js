@@ -5,6 +5,49 @@ import { openEvidence } from "./science.js";
 
 let idle = null, wakeLock = null, lastChartKey = "";
 
+const ORDER = [["deep", "Deep"], ["light", "Light"], ["rem", "REM"], ["wake", "Awake"]];
+
+// The live verdict: what Sloop sees this minute, and what it is going to do about it.
+function live(root, st, n) {
+  const est = n.estimate;
+  const fresh = est && est.hasSignal && n.dataAgeS != null && n.dataAgeS < 240;
+  const now = nowMs() / 1000;
+  const inWindow = st.phase === "window";
+  const pastWake = now >= n.deadline_ts;
+  let pill = "Watching", tone = "", verdict, sub;
+  if (!fresh) {
+    verdict = n.dataAgeS == null ? "Waiting for your strap" : "No fresh data";
+    sub = n.decision && inWindow ? n.decision.detail
+      : "Sloop never wakes you on a guess while your last reading was deep sleep. Your wake time still holds.";
+    pill = "No signal";
+  } else if (est.probs.deep >= 0.5) {
+    pill = "Holding"; tone = "hold";
+    verdict = "You're in deep sleep";
+    sub = pastWake ? (n.decision ? n.decision.detail : "")
+      : inWindow ? "Sloop won't wake you until it passes. Waking from deep sleep is what makes mornings groggy."
+        : "Deep sleep is restoring you. Nothing to do.";
+  } else if (est.stirring || est.probs.light + est.probs.wake >= 0.55) {
+    pill = inWindow ? "Ready" : "Watching"; tone = inWindow ? "go" : "";
+    verdict = est.stirring ? "You're stirring" : "You're in light sleep";
+    sub = inWindow ? "A good moment to wake you. Sloop confirms over two minutes, then starts the sunrise."
+      : `Your window opens at ${clock(asDate(n.effective_start_ts || n.window_start_ts))}.`;
+  } else {
+    verdict = "You're in REM sleep";
+    sub = inWindow ? "Sloop prefers light sleep, and accepts the end of REM late in your window." : "Dreaming. Sloop is watching.";
+  }
+  if (n.decision && inWindow && fresh && tone !== "hold") sub = n.decision.detail;
+  const pillEl = $("#n-pill", root);
+  pillEl.textContent = pill;
+  pillEl.className = `decision-pill ${tone}`;
+  $("#n-verdict", root).textContent = verdict;
+  $("#n-verdict-sub", root).textContent = sub;
+  const probs = est && est.probs ? est.probs : null;
+  $("#n-probs", root).innerHTML = ORDER.map(([k, l]) => {
+    const v = probs && fresh ? Math.round(probs[k] * 100) : 0;
+    return `<div class="prob"><span>${l}</span><span class="track"><i class="${k}" style="width:${v}%"></i></span><span class="tnum">${probs && fresh ? v + "%" : "–"}</span></div>`;
+  }).join("");
+}
+
 function poke() {
   document.body.classList.remove("dim");
   clearTimeout(idle);
@@ -44,6 +87,12 @@ export default {
         </div>
       </div>
       <div class="stack-lg dimmable">
+        <section class="card" id="n-live">
+          <div class="row between"><span class="label">Right now</span><span class="decision-pill" id="n-pill"></span></div>
+          <div class="h2" id="n-verdict" style="margin:12px 0 4px"></div>
+          <p class="small muted" id="n-verdict-sub"></p>
+          <div class="probs" id="n-probs"></div>
+        </section>
         <section class="card">
           <div class="chart-head"><div class="v" id="n-head">—</div><div class="s" id="n-headsub"></div></div>
           <div id="n-chart" style="margin-top:10px"></div>
@@ -96,10 +145,8 @@ export default {
     const h = headFor(null, n, nowMs() / 1000);
     $("#n-now", root).innerHTML = `<span class="pulse"></span><span>${nowLine(n)}</span>`;
     if (!$("#n-head", root)._scrub) { $("#n-head", root).textContent = h.title; $("#n-headsub", root).textContent = h.sub; }
-    const dec = n.decision && st.phase === "window" ? n.decision.detail
-      : n.onsetTs ? `Asleep since ${clock(asDate(n.onsetTs))}. Sloop watches for the end of a cycle.`
-        : "Sloop will notice when you fall asleep.";
-    $("#n-decision", root).textContent = dec;
+    $("#n-decision", root).textContent = n.onsetTs ? `Asleep since ${clock(asDate(n.onsetTs))}.` : "Sloop will notice when you fall asleep.";
+    live(root, st, n);
     const runs = n.hypnogram || [];
     const ck = runs.length + ":" + (runs.length ? runs[runs.length - 1][1] : 0);
     if (ck !== lastChartKey) {

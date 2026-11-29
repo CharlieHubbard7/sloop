@@ -291,6 +291,19 @@ body.dim .dimmable { opacity: 0.12; transition: opacity 1.2s; }
   animation: ping 2.4s var(--ease) infinite; }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
 
+/* live verdict */
+.decision-pill { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px;
+  background: var(--card-2); color: var(--ink-2); transition: background 0.4s, color 0.4s; }
+.decision-pill.hold { background: color-mix(in srgb, #7b79e8 22%, transparent); color: #a9a7ff; }
+.decision-pill.go { background: var(--accent); color: var(--accent-ink); }
+.probs { display: grid; gap: 10px; margin-top: 18px; }
+.prob { display: grid; grid-template-columns: 52px 1fr 40px; gap: 12px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.prob .tnum { text-align: right; color: var(--ink); }
+.prob .track { height: 6px; border-radius: 6px; background: var(--card-2); overflow: hidden; }
+.prob i { display: block; height: 100%; border-radius: 6px; background: var(--ink-3); transition: width 0.9s var(--ease); }
+.prob i.deep { background: #7b79e8; }
+.prob i.light { background: var(--accent); }
+
 /* ---------------------------------------------------------------- rise */
 .sunrise { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0d0710; }
 .sunrise::before { content: ""; position: absolute; inset: -40%; background:

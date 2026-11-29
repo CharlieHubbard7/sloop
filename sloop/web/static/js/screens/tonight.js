@@ -26,7 +26,7 @@ function cyclesSVG(plan, prof) {
 export default {
   key() {
     const st = S.st, i = st.integrations;
-    return JSON.stringify([st.phase, st.alarm, st.plan && [st.plan.bedtime, st.plan.cycles], st.tonight, st.profile.debtMin >= 60,
+    return JSON.stringify([st.phase, st.alarm, st.graceMin, st.plan && [st.plan.bedtime, st.plan.cycles], st.tonight, st.profile.debtMin >= 60,
       i.source.ok, i.buzzer.ok, i.phone.ok, i.lights.map((l) => l.ok)]);
   },
   html() {
@@ -40,6 +40,7 @@ export default {
         <button class="btn primary" data-act="time">Set a wake time</button>${readiness(st)}</div>`;
     }
     const dl = asDate(a.deadline), ws = asDate(a.windowStart);
+    const grace = (S.st.graceMin ?? 10);
     const skipped = st.tonight && st.tonight.skip ? new Date(st.tonight.for_date + "T12:00:00") : null;
     const notes = [];
     if (st.phase === "winddown") notes.push(`<div class="note warm">${I.moon}<div><b>Wind-down is on.</b> Your lights are drifting warm and dim. Bright evening light delays melatonin by about 90 minutes.</div></div>`);
@@ -51,6 +52,7 @@ export default {
         <div class="label">Wake by · ${esc(dayWord(dl))}${a.oneOff ? " · one time" : ""}</div>
         <button class="display tnum" data-act="time" aria-label="Wake time ${clock(dl)}. Tap to change.">${hm(dl)}<span class="ampm">${ampm(dl)}</span></button>
         <div class="meta"><span>Gentle wake from ${clock(ws)}</span><i class="sep"></i><span>${a.windowMin}-minute window</span></div>
+        ${grace ? `<p class="small faint" style="margin-top:8px">If you're in deep sleep at ${clock(dl)}, Sloop waits up to ${grace} more minutes for it to pass.</p>` : ""}
       </section>
       ${notes.join("")}
       ${p ? `<section class="card">

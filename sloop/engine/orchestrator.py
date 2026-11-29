@@ -758,6 +758,7 @@ class Engine:
             "events": self.events[-12:],
             "integrations": self.integrations(now),
             "challengeKind": self.config["wake"].get("challenge", "tiles"),
+            "graceMin": int(self.config["wake"].get("deep_grace_min", 10)),
         }
 
     def integrations(self, now: int) -> dict:
