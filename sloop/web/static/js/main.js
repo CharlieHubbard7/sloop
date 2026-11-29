@@ -65,9 +65,10 @@ export function render(force = false) {
   if (!name) return;
   const scr = SCREENS[name];
   const theme = themeFor(name);
-  if (document.documentElement.dataset.theme !== theme) {
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === "day" ? "#f3f0e8" : "#000000";
+  if (document.documentElement.dataset.sloop !== theme) {
+    document.documentElement.dataset.sloop = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === "day" ? "#f3f0e8" : "#000000";
   }
   const hideTabs = ["rise", "guard", "setup", "night", "science"].includes(name);
   tabbar.classList.toggle("hide", hideTabs);
@@ -93,6 +94,12 @@ onState((st, prev) => {
 });
 setInterval(() => { if (S.st && mounted.api && mounted.api.update) mounted.api.update(root); }, 1000);
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 root.innerHTML = `<div class="page center"><div class="skeleton" style="height:220px"></div><div class="skeleton" style="height:120px"></div></div>`;
+if (window.SLOOP_STATIC) {
+  // Static demo (Vercel, claude.ai): the whole engine runs in the browser.
+  const demo = await import("./demo-engine.js");
+  await demo.install();
+} else if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
 connect();

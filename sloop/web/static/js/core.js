@@ -11,6 +11,7 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 
 // ------------------------------------------------------------------ api + live stream
 export async function api(path, body) {
+  if (window.SLOOP_DEMO) return window.SLOOP_DEMO.api(path, body);
   const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   try {
     const r = await fetch(path, opts);
@@ -37,6 +38,7 @@ export async function refresh() {
 }
 
 export function connect() {
+  if (window.SLOOP_DEMO) { window.SLOOP_DEMO.subscribe(setState); return; }
   let es;
   const open = () => {
     es = new EventSource("/api/stream");

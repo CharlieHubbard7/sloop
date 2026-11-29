@@ -56,7 +56,7 @@
   color-scheme: dark;
 }
 
-[data-theme="day"] {
+[data-sloop="day"] {
   --bg: #f3f0e8;
   --bg-raised: #f8f6f0;
   --card: #fbfaf6;

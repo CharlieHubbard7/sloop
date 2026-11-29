@@ -220,7 +220,7 @@ export async function pairSheet() {
   await loadSetup();
   sheet(`<div class="h2">Open Sloop on your phone</div>
     <p class="body small" style="margin-bottom:20px">Scan with your camera on the same Wi-Fi. Then tap <b>Share → Add to Home Screen</b> so Sloop opens full-screen, like an app.</p>
-    <div class="qr"><img src="/api/setup/qr.svg" alt="Pairing QR code"></div>
+    ${S.setup.demo ? `<p class="note">This is the demo. When Sloop runs on your own computer, a pairing code appears here.</p>` : `<div class="qr"><img src="/api/setup/qr.svg" alt="Pairing QR code"></div>`}
     <div class="copyrow" style="margin-top:18px"><span class="code">${esc(S.setup.pairUrl)}</span><button class="btn small secondary" data-copy="${esc(S.setup.pairUrl)}">Copy</button></div>`);
 }
 
