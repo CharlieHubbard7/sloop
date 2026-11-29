@@ -249,12 +249,14 @@ def build_web(app: App) -> web.Application:
         patch = {}
         if isinstance(body.get("wake"), dict):
             allowed = {"sunrise", "winddown", "winddown_min", "challenge", "guard_min", "debt_aware",
-                       "phone_escalation"}
+                       "phone_escalation", "deep_grace_min"}
             w = {k: v for k, v in body["wake"].items() if k in allowed}
             if "challenge" in w and w["challenge"] not in ("tiles", "math", "hold"):
                 return _err("Unknown wake check.")
             if "guard_min" in w:
                 w["guard_min"] = max(0, min(60, int(w["guard_min"])))
+            if "deep_grace_min" in w:
+                w["deep_grace_min"] = max(0, min(15, int(w["deep_grace_min"])))
             patch["wake"] = w
         if isinstance(body.get("phone"), dict):
             patch["phone"] = {k: str(v).strip() for k, v in body["phone"].items() if k in ("server", "topic")}

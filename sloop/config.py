@@ -38,6 +38,7 @@ def defaults() -> dict:
             "challenge": "tiles",
             "guard_min": 20,
             "debt_aware": True,
+            "deep_grace_min": 10,
             "phone_escalation": True,
         },
         "routine": {"morning": []},

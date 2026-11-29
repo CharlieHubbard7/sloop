@@ -357,7 +357,8 @@ class Engine:
         self._set_phase(Phase.NIGHT)
         when = alarm.deadline.strftime("%-I:%M %p")
         self.emit("night", f"Night started. Sloop will have you up by {when}.")
-        armed = await self._safe(self.buzzer.arm_backstop(self.night.deadline_ts + 120), "strap backstop")
+        backstop_ts = (self.policy.hard_deadline_ts if self.policy else self.night.deadline_ts) + 120
+        armed = await self._safe(self.buzzer.arm_backstop(backstop_ts), "strap backstop")
         self.night.backstop_armed = bool(armed)
         if armed:
             self.emit("backstop", "Strap alarm armed at your deadline as a backup.")
@@ -369,7 +370,8 @@ class Engine:
         self.stager.resting_hr_hint = p.resting_hr
         self.stager.rmssd_hint = p.rmssd
         self.policy = WakePolicy(self.night.window_start_ts, self.night.deadline_ts, debt_min=p.debt_min,
-                                 debt_aware=bool(self.config["wake"].get("debt_aware", True)))
+                                 debt_aware=bool(self.config["wake"].get("debt_aware", True)),
+                                 deep_grace_s=60 * int(self.config["wake"].get("deep_grace_min", 10)))
         self.night.effective_start_ts = self.policy.effective_start_ts
 
     async def _collect(self, now: int) -> None:
@@ -427,11 +429,8 @@ class Engine:
             if decision.fire:
                 break
         if not new:
-            if age is not None and age <= 240:
-                if now >= self.policy.deadline_ts:
-                    decision = self.policy.evaluate(now, None, age)
-            else:
-                decision = self.policy.evaluate(now, None, age)
+            # No new minute yet: re-read the latest state (the policy never double-counts it).
+            decision = self.policy.evaluate(now, hist[-1] if hist else None, age)
         if decision:
             self.last_decision = decision.to_json()
         return decision
@@ -739,6 +738,8 @@ class Engine:
                 "guardEndsTs": (n.dismissed_ts + g) if n.dismissed_ts else None,
                 "nextCheckinTs": n.checkins[0] if n.checkins else None,
                 "cycleEnds": self.policy.cycle_ends if self.policy else [],
+                "hardDeadlineTs": self.policy.hard_deadline_ts if self.policy else n.deadline_ts,
+                "graceMin": int(self.config["wake"].get("deep_grace_min", 10)),
             }
         morning = None
         if self.phase == Phase.MORNING and n and n.morning_id:

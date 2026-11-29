@@ -101,8 +101,10 @@ EVIDENCE: tuple[Evidence, ...] = (
         "deep-sleep-inertia", "Don't wake from deep sleep", STRONG,
         "Waking abruptly out of slow-wave (deep) sleep produces the most grogginess. Waking from light sleep "
         "produces the least, and REM sits in between. Grogginess usually fades over the first 15 to 30 minutes.",
-        "This is the core of Sloop. Inside your window it waits out deep sleep, wakes you when you stir or hold "
-        "light sleep, and accepts REM only late in the window.",
+        "This is the core of Sloop. It reads your current sleep state every minute, not a forecast. Inside your "
+        "window it waits out deep sleep and wakes you when you stir or hold light sleep, accepting REM only late in "
+        "the window. If you're still in deep sleep at your wake time, it gives you up to 10 more minutes (you choose, "
+        "or turn it off) to come out of it, then wakes you regardless.",
         (TASSI, HILDITCH_19)),
     Evidence(
         "arousal", "Catch the moment you stir", MODERATE,

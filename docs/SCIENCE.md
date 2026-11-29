@@ -18,7 +18,7 @@ Sloop is not a medical device. Sleep stages from a wrist strap are estimates.
 
 Waking abruptly out of slow-wave (deep) sleep produces the most grogginess. Waking from light sleep produces the least, and REM sits in between. Grogginess usually fades over the first 15 to 30 minutes.
 
-**In Sloop:** This is the core of Sloop. Inside your window it waits out deep sleep, wakes you when you stir or hold light sleep, and accepts REM only late in the window.
+**In Sloop:** This is the core of Sloop. It reads your current sleep state every minute, not a forecast. Inside your window it waits out deep sleep and wakes you when you stir or hold light sleep, accepting REM only late in the window. If you're still in deep sleep at your wake time, it gives you up to 10 more minutes (you choose, or turn it off) to come out of it, then wakes you regardless.
 
 - [Tassi P, Muzet A. Sleep inertia. Sleep Med Rev. 2000;4(4):341-353.](https://pubmed.ncbi.nlm.nih.gov/12531174/)
 - [Hilditch CJ, McHill AW. Sleep inertia: current insights. Nat Sci Sleep. 2019;11:155-165.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6710480/)

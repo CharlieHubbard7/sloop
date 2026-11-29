@@ -69,8 +69,8 @@ def test_stager_degrades_gracefully_with_heart_rate_only():
     assert sum(e.stage == DEEP for e in deep) / len(deep) > 0.5
 
 
-def est(probs, stirring=False):
-    return StageEstimate(ts=0, probs={WAKE: 0, LIGHT: 0, DEEP: 0, REM: 0, **probs}, stirring=stirring, has_signal=True)
+def est(probs, stirring=False, ts=0):
+    return StageEstimate(ts=ts, probs={WAKE: 0, LIGHT: 0, DEEP: 0, REM: 0, **probs}, stirring=stirring, has_signal=True)
 
 
 def test_policy_never_fires_before_window_and_always_at_deadline():
@@ -84,8 +84,8 @@ def test_policy_never_fires_before_window_and_always_at_deadline():
 def test_policy_prefers_light_sleep_and_avoids_deep():
     p = WakePolicy(1000, 2800)
     assert not p.evaluate(1100, est({DEEP: 0.9, LIGHT: 0.1}), 30).fire
-    assert not p.evaluate(1160, est({LIGHT: 0.9, DEEP: 0.05, REM: 0.05}), 30).fire  # confirming
-    d = p.evaluate(1220, est({LIGHT: 0.9, DEEP: 0.05, REM: 0.05}), 30)
+    assert not p.evaluate(1160, est({LIGHT: 0.9, DEEP: 0.05, REM: 0.05}, ts=1100), 30).fire  # confirming
+    d = p.evaluate(1220, est({LIGHT: 0.9, DEEP: 0.05, REM: 0.05}, ts=1160), 30)
     assert d.fire and d.reason == "light"
     assert WakePolicy(1000, 2800).evaluate(1100, est({LIGHT: 0.5, WAKE: 0.5}, stirring=True), 30).reason == "stirring"
 
@@ -209,3 +209,43 @@ def test_heart_rate_only_never_wakes_from_deep():
                         fired = e.ts + 60
         stages[n.stage_at(fired)] += 1
     assert stages[DEEP] == 0, stages
+
+
+def test_deep_sleep_at_wake_time_gets_grace_then_wakes():
+    p = WakePolicy(1000, 2800, deep_grace_s=600)
+    assert p.hard_deadline_ts == 3400
+    d = p.evaluate(2800, est({DEEP: 0.9, LIGHT: 0.1}), 30)
+    assert not d.fire and "deep sleep" in d.detail
+    assert p.evaluate(3000, est({DEEP: 0.8, LIGHT: 0.2}), 30).fire is False
+    d = p.evaluate(3060, est({LIGHT: 0.8, DEEP: 0.1, WAKE: 0.1}), 30)
+    assert d.fire and d.reason == "light"
+    p2 = WakePolicy(1000, 2800, deep_grace_s=600)
+    assert p2.evaluate(3400, est({DEEP: 1.0}), 30).reason == "grace_end"  # never later than wake time + grace
+
+
+def test_no_grace_means_wake_time_is_absolute():
+    p = WakePolicy(1000, 2800, deep_grace_s=0)
+    assert p.evaluate(2800, est({DEEP: 1.0}), 30).reason == "deadline"
+
+
+def test_grace_does_not_apply_without_live_data():
+    p = WakePolicy(1000, 2800, deep_grace_s=600)
+    assert p.evaluate(2800, None, None).fire
+    assert p.evaluate(2800, est({DEEP: 1.0}), 3600).fire  # stale data can't hold you past your wake time
+
+
+def test_stale_data_never_fires_blind_over_a_known_deep_sleep():
+    p = WakePolicy(1000, 2800, cycle_ends=[1900])
+    deep = StageEstimate(ts=1700, probs={WAKE: 0, LIGHT: 0.1, DEEP: 0.9, REM: 0}, stirring=False, has_signal=True)
+    p.evaluate(1760, deep, 10)
+    d = p.evaluate(1880, deep, 600)  # data has gone stale; the predicted cycle end is now
+    assert not d.fire and "deep" in d.detail
+
+
+def test_light_confirmation_counts_new_minutes_only():
+    p = WakePolicy(1000, 2800)
+    e = StageEstimate(ts=1100, probs={WAKE: 0.1, LIGHT: 0.85, DEEP: 0.05, REM: 0}, stirring=False, has_signal=True)
+    assert not p.evaluate(1160, e, 30).fire
+    assert not p.evaluate(1165, e, 35).fire  # same minute re-read: still only one confirmation
+    e2 = StageEstimate(ts=1160, probs=e.probs, stirring=False, has_signal=True)
+    assert p.evaluate(1220, e2, 30).fire
