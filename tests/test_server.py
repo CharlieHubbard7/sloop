@@ -111,3 +111,32 @@ def test_push_endpoint_over_http(tmp_path):
         await c.close()
         await app.stop()
     run(go())
+
+
+def test_science_endpoint_matches_registry(tmp_path):
+    async def go():
+        from sloop.science.evidence import EVIDENCE
+
+        app, c = await client_for(tmp_path)
+        r = await c.get("/api/science")
+        data = await r.json()
+        assert r.status == 200 and data["ok"]
+        assert [e["id"] for e in data["evidence"]] == [e.id for e in EVIDENCE]
+        assert all(ref["url"].startswith("https://") for e in data["evidence"] for ref in e["refs"])
+        snooze = next(e for e in data["evidence"] if e["id"] == "snooze")
+        assert snooze["grade"] == "Mixed"  # the honest grade, not an overstated one
+        await c.close()
+        await app.stop()
+    run(go())
+
+
+def test_frontend_modules_are_served(tmp_path):
+    async def go():
+        app, c = await client_for(tmp_path)
+        for path in ["/static/js/main.js", "/static/js/core.js", "/static/js/components.js",
+                     "/static/js/screens/tonight.js", "/static/fonts/newsreader.woff2", "/static/fonts/inter.woff2"]:
+            r = await c.get(path)
+            assert r.status == 200, path
+        await c.close()
+        await app.stop()
+    run(go())
