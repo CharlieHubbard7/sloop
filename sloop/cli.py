@@ -88,7 +88,15 @@ def cmd_doctor(args: argparse.Namespace) -> None:
         app = App(home=Path(args.home) if args.home else None, port=args.port)
         await app.start()
         assert app.engine is not None
-        await asyncio.sleep(3)
+        link = getattr(app.engine.source, "link", None)
+        if link is not None:
+            print("   Looking for your strap over Bluetooth (up to 45 seconds)...")
+            for _ in range(45):
+                if link.connected and getattr(link, "bonded", True):
+                    break
+                await asyncio.sleep(1)
+        else:
+            await asyncio.sleep(3)
         now = app.engine.now()
         integ = app.engine.integrations(now)
         problems = 0
