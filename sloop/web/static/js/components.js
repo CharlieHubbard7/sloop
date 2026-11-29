@@ -170,7 +170,7 @@ export function holdButton(btn, ms, onDone) {
 // ------------------------------------------------------------------ scrubbable chart
 // points: [{x: number, y: number, label?: any}], step: hypnogram-style step line.
 export function chart(el, { points, step = false, yMin, yMax, height = 150, bands = [], marks = [], yLabels = [],
-  axis = [], live = false, onScrub }) {
+  axis = [], live = false, onScrub, gutter = 0 }) {
   el.classList.add("chart");
   if (!points.length) { el.innerHTML = `<div class="skeleton" style="height:${height}px"></div>`; return; }
   const W = 600, H = height, pad = 6;
@@ -193,6 +193,7 @@ export function chart(el, { points, step = false, yMin, yMax, height = 150, band
   const lastX = X(step ? (last.x2 ?? last.x) : last.x), lastY = Y(last.y);
   const id = `g${Math.random().toString(36).slice(2, 8)}`;
   el.innerHTML = `
+    <div class="plot" style="position:relative;margin-left:${gutter}px">
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img">
       <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1">
         <stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
@@ -203,10 +204,11 @@ export function chart(el, { points, step = false, yMin, yMax, height = 150, band
       ${marks.map((m) => `<line x1="${X(m.x)}" x2="${X(m.x)}" y1="0" y2="${H}" stroke="var(--ink-3)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join("")}
       <line class="cursor" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--ink-2)" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/>
     </svg>
-    <span class="cdot" style="position:absolute;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);
+    <span class="cdot" style="position:absolute;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--card);
       transform:translate(-50%,-50%);left:${(lastX / W) * 100}%;top:${lastY}px;${live ? "" : "display:none"}"></span>
-    ${yLabels.map((l) => `<span class="ylab" style="top:${Y(l.y)}px">${esc(l.text)}</span>`).join("")}
-    ${axis.length ? `<div class="axis">${axis.map((a) => `<span>${esc(a)}</span>`).join("")}</div>` : ""}`;
+    ${axis.length ? `<div class="axis">${axis.map((a) => `<span>${esc(a)}</span>`).join("")}</div>` : ""}
+    </div>
+    ${yLabels.map((l) => `<span class="ylab" style="top:${Y(l.y)}px">${esc(l.text)}</span>`).join("")}`;
   if (live) $(".cdot", el).classList.add("pulse");
   const svg = $("svg", el), cursor = $(".cursor", el), dot = $(".cdot", el);
   const nearest = (clientX) => {

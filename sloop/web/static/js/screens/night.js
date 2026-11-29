@@ -1,4 +1,4 @@
-import { S, $, api, asDate, clock, hm, nowMs, refresh, sheet, closeSheet, toast, STAGE } from "../core.js";
+import { S, $, api, asDate, clock, dur, hm, nowMs, refresh, sheet, closeSheet, toast, STAGE } from "../core.js";
 import { I, chart, holdButton } from "../components.js";
 import { hypnoPoints, STAGE_LABELS, axisFor } from "./parts.js";
 import { openEvidence } from "./science.js";
@@ -15,17 +15,19 @@ async function lock() {
   try { if ("wakeLock" in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch { /* optional */ }
 }
 
-function headFor(p, n) {
-  if (!p) {
-    const est = n.estimate;
-    const fresh = est && n.dataAgeS != null && n.dataAgeS < 600;
-    const title = !fresh ? (n.dataAgeS == null ? "Waiting for your strap" : "Following your cycles")
-      : !n.onsetTs && est.stage === "wake" ? "Drifting off" : STAGE[est.stage];
-    const sub = fresh ? `Now · estimated from heart rate${n.estimate && n.estimate.hasSignal ? ", HRV" : ""} and movement`
-      : n.dataAgeS == null ? "Sloop starts drawing your night as soon as data arrives" : `Last data ${Math.round(n.dataAgeS / 60)} min ago`;
-    return { title, sub };
-  }
-  return { title: STAGE[p.stage], sub: `${clock(asDate(p.x))} – ${clock(asDate(p.x2))} · estimate` };
+function nowLine(n) {
+  const est = n.estimate;
+  const fresh = est && n.dataAgeS != null && n.dataAgeS < 600;
+  if (!fresh) return n.dataAgeS == null ? "Waiting for your strap" : "Following your cycles";
+  return !n.onsetTs && est.stage === "wake" ? "Drifting off" : STAGE[est.stage];
+}
+
+function headFor(p, n, now) {
+  if (p) return { title: STAGE[p.stage], sub: `${clock(asDate(p.x))} – ${clock(asDate(p.x2))} · estimate` };
+  if (!n.onsetTs) return { title: "Not asleep yet", sub: "Sloop will notice when you drift off" };
+  const mins = Math.max(0, Math.round((now - n.onsetTs) / 60));
+  return { title: `${dur(mins)} asleep`, sub: n.dataAgeS != null && n.dataAgeS < 600 ? "Drag across the chart to see each stage"
+    : `Last strap data ${Math.round((n.dataAgeS || 0) / 60)} min ago, so Sloop follows your cycle timing` };
 }
 
 export default {
@@ -44,7 +46,7 @@ export default {
       <div class="stack-lg dimmable">
         <section class="card">
           <div class="chart-head"><div class="v" id="n-head">—</div><div class="s" id="n-headsub"></div></div>
-          <div id="n-chart" style="margin-top:10px;padding-left:44px"></div>
+          <div id="n-chart" style="margin-top:10px"></div>
           <p class="small muted" id="n-decision" style="margin-top:14px"></p>
           <button class="link small" data-act="why" style="margin-top:10px">How Sloop reads your sleep</button>
         </section>
@@ -91,8 +93,8 @@ export default {
     $("#n-sub", root).textContent = st.phase === "window"
       ? `Wake window open · up by ${clock(asDate(n.deadline_ts))}`
       : `Up by ${clock(asDate(n.deadline_ts))} · gentle from ${clock(asDate(ws))}`;
-    const h = headFor(null, n);
-    $("#n-now", root).innerHTML = `<span class="pulse"></span><span>${h.title}</span>`;
+    const h = headFor(null, n, nowMs() / 1000);
+    $("#n-now", root).innerHTML = `<span class="pulse"></span><span>${nowLine(n)}</span>`;
     if (!$("#n-head", root)._scrub) { $("#n-head", root).textContent = h.title; $("#n-headsub", root).textContent = h.sub; }
     const dec = n.decision && st.phase === "window" ? n.decision.detail
       : n.onsetTs ? `Asleep since ${clock(asDate(n.onsetTs))}. Sloop watches for the end of a cycle.`
@@ -105,18 +107,16 @@ export default {
       const start = n.bed_ts || n.started_ts;
       chart($("#n-chart", root), {
         points: hypnoPoints(runs), step: true, yMin: 0, yMax: 3, height: 120, live: true,
-        bands: [{ from: ws, to: n.deadline_ts }], marks: [{ x: n.deadline_ts }], yLabels: STAGE_LABELS.map((l) => ({ ...l })),
+        bands: [{ from: ws, to: n.deadline_ts }], marks: [{ x: n.deadline_ts }], yLabels: STAGE_LABELS, gutter: 48,
         axis: axisFor(start, n.deadline_ts),
         onScrub: (p) => {
           const el = $("#n-head", root);
           el._scrub = !!p;
-          const hh = headFor(p, n);
+          const hh = headFor(p, n, nowMs() / 1000);
           el.textContent = hh.title;
           $("#n-headsub", root).textContent = hh.sub;
         },
       });
-      // keep the y labels inside the padded area
-      root.querySelectorAll("#n-chart .ylab").forEach((l) => (l.style.left = "-44px"));
     }
     $("#n-audio", root).innerHTML = S.audioOn ? "" : `<div class="note">${I.sparkle}<div>Tap anywhere so this phone can play a gentle wake sound too. Keep it charging with the screen on.</div></div>`;
   },

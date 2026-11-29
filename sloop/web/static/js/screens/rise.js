@@ -17,7 +17,7 @@ export default {
     const n = S.st.night;
     return `<div class="sunrise" aria-hidden="true"></div>
     <div class="page full rise-page" style="justify-content:space-between">
-      <div class="stack-lg" style="padding-top:5vh">
+      <div class="stack-lg" style="padding-top:3vh">
         <div class="label">${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
         <h1 class="rise-title">Good<br>morning.</h1>
         <p class="rise-why">${esc(WHY[n.wake_reason] || "Time to get up.")}</p>

@@ -236,7 +236,7 @@ a { color: inherit; text-decoration-color: var(--ink-4); text-underline-offset: 
 /* ---------------------------------------------------------------- hero */
 .hero { padding-top: 6px; }
 .hero .display { margin: 10px 0 12px; cursor: pointer; display: inline-block; }
-.hero .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-2); font-size: 15px; align-items: center; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-2); font-size: 15px; align-items: center; }
 .meta .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); }
 
 /* number roll */
@@ -255,7 +255,7 @@ a { color: inherit; text-decoration-color: var(--ink-4); text-underline-offset: 
 .chart { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .chart svg { width: 100%; display: block; overflow: visible; }
 .chart .axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin-top: 8px; font-variant-numeric: tabular-nums; }
-.chart .ylab { position: absolute; left: 0; font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; transform: translateY(-50%); }
+.chart .ylab { position: absolute; left: 0; line-height: 1; font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; transform: translateY(-50%); }
 .chart-head { min-height: 74px; }
 .chart-head .v { font-family: var(--serif); font-size: 38px; font-weight: 380; letter-spacing: -0.025em; line-height: 1.05; }
 .chart-head .s { font-size: 14px; color: var(--ink-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -289,13 +289,13 @@ body.dim .dimmable { opacity: 0.12; transition: opacity 1.2s; }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
 
 /* ---------------------------------------------------------------- rise */
-.sunrise { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0d0710; }
+.sunrise { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0d0710; }
 .sunrise::before { content: ""; position: absolute; inset: -40%; background:
   radial-gradient(60% 45% at 50% 78%, #ffd7a1 0%, #f39a6b 26%, #b8506a 48%, #3c1f4a 70%, #0d0710 88%);
   animation: dawn 9s var(--ease) both, drift 14s ease-in-out 9s infinite alternate; }
 @keyframes dawn { from { transform: translateY(32%) scale(0.9); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @keyframes drift { to { transform: translateY(-3%) scale(1.04); } }
-.rise-page { color: #fff7ef; }
+.rise-page { color: #fff7ef; position: relative; z-index: 1; }
 .rise-page .label { color: rgba(255, 247, 239, 0.66); }
 .rise-title { font-family: var(--serif); font-weight: 300; font-size: clamp(54px, 16vw, 76px); letter-spacing: -0.035em; line-height: 0.98; }
 .rise-why { font-family: var(--serif); font-size: 21px; line-height: 1.35; color: rgba(255, 247, 239, 0.86); font-weight: 350; }
@@ -303,7 +303,7 @@ body.dim .dimmable { opacity: 0.12; transition: opacity 1.2s; }
 .level i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 247, 239, 0.2); transition: background 0.6s; }
 .level i.on { background: #fff7ef; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.tile { aspect-ratio: 1; border-radius: 22px; font-family: var(--serif); font-size: 40px; font-weight: 400;
+.tile { aspect-ratio: 1.35; border-radius: 20px; font-family: var(--serif); font-size: 36px; font-weight: 400;
   background: rgba(255, 247, 239, 0.94); color: #1b0e08; transition: transform 0.2s var(--spring), opacity 0.3s;
   box-shadow: 0 14px 30px rgba(40, 10, 20, 0.25); font-variant-numeric: lining-nums; }
 .tile:active { transform: scale(0.94); }

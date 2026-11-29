@@ -19,7 +19,7 @@ export function briefBody(m, id = "m") {
   return `
     ${m.stageMin ? `<section class="card">
       <div class="chart-head"><div class="v" id="${id}-head">${dur(m.sleepMin)} asleep</div><div class="s" id="${id}-sub">${m.onsetTs ? `${clock(asDate(m.onsetTs))} to ${clock(asDate(m.wakeTs))}` : ""}</div></div>
-      <div id="${id}-chart" style="margin-top:10px;padding-left:44px"></div>
+      <div id="${id}-chart" style="margin-top:10px"></div>
     </section>` : ""}
     <section class="stats">
       <div class="stat"><div class="v">${m.cycles ?? "–"}</div><div class="l">Sleep cycles</div></div>
@@ -37,13 +37,12 @@ export function mountBrief(root, m, id = "m") {
   chart(el, {
     points: hypnoPoints(m.hypnogram), step: true, yMin: 0, yMax: 3, height: 120,
     bands: [{ from: m.windowStart, to: m.deadline }], marks: m.wakeTs ? [{ x: m.wakeTs }] : [],
-    yLabels: STAGE_LABELS, axis: axisFor(start, Math.max(m.deadline, m.wakeTs || 0)),
+    yLabels: STAGE_LABELS, gutter: 48, axis: axisFor(start, Math.max(m.deadline, m.wakeTs || 0)),
     onScrub: (p) => {
       $(`#${id}-head`, root).textContent = p ? STAGE[p.stage] : `${dur(m.sleepMin)} asleep`;
       $(`#${id}-sub`, root).textContent = p ? `${clock(asDate(p.x))} – ${clock(asDate(p.x2))}` : (m.onsetTs ? `${clock(asDate(m.onsetTs))} to ${clock(asDate(m.wakeTs))}` : "");
     },
   });
-  root.querySelectorAll(`#${id}-chart .ylab`).forEach((l) => (l.style.left = "-44px"));
 }
 
 export default {
