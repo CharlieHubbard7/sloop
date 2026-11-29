@@ -69,7 +69,7 @@ def cmd_start(args: argparse.Namespace) -> None:
 
 def cmd_demo(args: argparse.Namespace) -> None:
     home = Path(tempfile.mkdtemp(prefix="sloop-demo-"))
-    app = App(home=home, port=args.port, demo=True)
+    app = App(home=home, port=args.port, demo=True, demo_start=args.start)
     asyncio.run(_serve(app, args.host, not args.no_browser))
 
 
@@ -205,6 +205,7 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("demo", help="Try a simulated night, fast-forwarded")
     p.add_argument("--port", type=int, default=7879)
+    p.add_argument("--start", default="22:24", help="Simulated clock time to start at, HH:MM (default 22:24)")
     p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--no-browser", action="store_true")
     p.set_defaults(func=cmd_demo)

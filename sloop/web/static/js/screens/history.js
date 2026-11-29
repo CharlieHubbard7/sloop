@@ -63,7 +63,7 @@ export default {
     </div>`;
   },
   mount(root) {
-    if (!S.history) return;
+    if (!S.history || !$("#h-chart", root)) return;
     draw(root);
     root.onclick = async (e) => {
       const r = e.target.closest("[data-r]");

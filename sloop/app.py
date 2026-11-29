@@ -37,7 +37,7 @@ def lan_ip() -> str:
 
 
 class App:
-    def __init__(self, home: Optional[Path] = None, port: int = 7878, demo: bool = False):
+    def __init__(self, home: Optional[Path] = None, port: int = 7878, demo: bool = False, demo_start: str = "22:24"):
         self.home = home or home_dir()
         self.port = port
         self.demo = demo
@@ -47,7 +47,8 @@ class App:
         self.session: Optional[aiohttp.ClientSession] = None
         self.clock: Clock = Clock()
         if demo:
-            start = datetime.now().replace(hour=22, minute=24, second=0, microsecond=0)
+            hh, mm = (int(x) for x in demo_start.split(":"))
+            start = datetime.now().replace(hour=hh, minute=mm, second=0, microsecond=0)
             self.clock = SimClock(start.timestamp(), 1.0)
             wake = (start + timedelta(days=1)).replace(hour=6, minute=45)
             self.config.update({"tonight": {"for_date": wake.strftime("%Y-%m-%d"), "time": "06:45"},
