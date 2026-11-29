@@ -20,7 +20,7 @@ function cyclesSVG(plan, prof) {
     <defs><linearGradient id="cyc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/>
     <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     <path d="${d} V${H} H0 Z" fill="url(#cyc)"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
-    <circle cx="${W}" cy="${top}" r="5" fill="var(--accent)"/></svg>`;
+    </svg><span class="end"></span>`;
 }
 
 export default {
@@ -61,7 +61,7 @@ export default {
         <p class="body small" style="margin-top:14px">${esc(p.note)}</p>
       </section>` : ""}
       ${readiness(st)}
-      <div class="stack">
+      <div class="dock">
         <div id="slide"></div>
         <button class="btn text" data-act="skip" style="align-self:center">Skip ${esc(dayWord(dl))}'s alarm</button>
       </div>
