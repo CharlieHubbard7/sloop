@@ -1,25 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070b16">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
   <title>Pair with Sloop</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/css/sloop.css">
 </head>
 <body>
-  <div id="sky" aria-hidden="true"></div>
-  <main id="app">
-    <section class="screen center narrow">
-      <img src="/static/icon.svg" alt="" width="72" height="72" class="logo-lg">
-      <h1>Pair this device</h1>
-      <p class="muted">For your privacy, Sloop only talks to devices you've paired.</p>
-      <ol class="steps">
-        <li>On the computer running Sloop, open <b>Settings → Pair your phone</b>, or run <code>sloop pair</code> in a terminal.</li>
-        <li>Scan the QR code with this phone's camera.</li>
-        <li>Tap <b>Share → Add to Home Screen</b> so Sloop opens like an app.</li>
-      </ol>
-    </section>
-  </main>
+  <div id="root"><div class="page full center enter" style="gap:22px">
+    <img src="/static/icon.svg" width="64" height="64" alt="" style="border-radius:16px">
+    <h1 class="h1">Pair this phone with Sloop.</h1>
+    <p class="body">For your privacy, Sloop only talks to devices you've paired.</p>
+    <ol class="steps">
+      <li>On the computer running Sloop, open <b>Settings → Open on your phone</b>, or run <span class="code">sloop pair</span>.</li>
+      <li>Scan the code with this phone's camera.</li>
+      <li>Tap <b>Share → Add to Home Screen</b> so Sloop opens full-screen.</li>
+    </ol>
+  </div></div>
 </body>
 </html>

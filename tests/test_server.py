@@ -48,14 +48,14 @@ def test_remote_devices_must_pair(tmp_path):
             r = await c.get("/api/state", headers=hdr)
             assert r.status == 401
             r = await c.get("/", headers=hdr)
-            assert "Pair this device" in await r.text()
+            assert "Pair this phone" in await r.text()
             r = await c.get("/pair?key=wrong", allow_redirects=False)
-            assert r.status == 200 and "Pair this device" in await r.text()
+            assert r.status == 200 and "Pair this phone" in await r.text()
             r = await c.get(f"/pair?key={key}", allow_redirects=False)
             assert r.status == 302 and "sloop_key" in r.cookies
             r = await c.get("/api/state", headers={"X-Sloop-Key": key})
             assert r.status == 200
-            r = await c.get("/static/styles.css")
+            r = await c.get("/static/css/sloop.css")
             assert r.status == 200
         finally:
             srv.LOCAL.update({"127.0.0.1", "::1", "localhost"})

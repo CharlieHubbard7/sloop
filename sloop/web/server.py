@@ -201,6 +201,12 @@ def build_web(app: App) -> web.Application:
         m = eng().db.morning(int(request.match_info["id"]))
         return _ok({"morning": m}) if m else _err("Not found", 404)
 
+    async def science(_):
+        from ..science.evidence import registry
+
+        return _ok({"evidence": registry()})
+
+    r.add_get("/api/science", science)
     r.add_get("/api/history", history)
     r.add_get("/api/morning/{id}", morning)
 
@@ -317,6 +323,7 @@ def build_web(app: App) -> web.Application:
             "pushToken": app.config["secrets"]["push_token"],
             "alexaScenes": [{"id": s, "brightness": b, "kelvin": k, "how": how} for s, b, k, how in ALEXA_SCENES],
             "settings": app.config.public(),
+            "source": app.config["source"],
         })
 
     async def pair_qr(_):
