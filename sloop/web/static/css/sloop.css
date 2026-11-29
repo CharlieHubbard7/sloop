@@ -92,6 +92,9 @@ button, input, select, textarea { font: inherit; color: inherit; background: non
 button { cursor: pointer; touch-action: manipulation; }
 a { color: inherit; text-decoration-color: var(--ink-4); text-underline-offset: 3px; }
 ::selection { background: var(--accent-soft); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
+.btn:focus-visible, .slide .thumb:focus-visible { outline-offset: 4px; }
 .tnum { font-variant-numeric: tabular-nums; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 

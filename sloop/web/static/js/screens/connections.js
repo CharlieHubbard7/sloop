@@ -13,7 +13,7 @@ export const SOURCES = [
   { kind: "whoop_direct", model: "whoop5", haptics: "whoop_direct", ic: I.strap, t: "WHOOP 5.0 / MG", tag: "Direct",
     d: "Sloop pairs with your strap over Bluetooth: live heart rate, buzz, and the strap's own backup alarm. Best on a Raspberry Pi or any computer by your bed." },
   { kind: "whoop_direct", model: "whoop4", haptics: "whoop_direct", ic: I.strap, t: "WHOOP 4.0", tag: "Direct",
-    d: "The same direct connection for a WHOOP 4.0, including motion-free live heart rate and R-R." },
+    d: "The same direct connection for a WHOOP 4.0: live heart rate and R-R, buzz, and the strap's own backup alarm." },
   { kind: "noop_db", haptics: "noop_shortcut", ic: I.monitor, t: "NOOP on this Mac",
     d: "NOOP keeps your strap (4.0 or 5.0) connected. Sloop reads its data and buzzes through NOOP's Buzz Strap shortcut." },
   { kind: "noop_push", haptics: "none", ic: I.android, t: "NOOP on Android", d: "NOOP pushes each sync to Sloop. Your phone holds the strap, so buzzing stays with NOOP's own alarm." },
